@@ -17,9 +17,22 @@ On the Section 5.2 instance, the only difference between the two treatments is w
 
 At the longest horizon the gradual policy's mean regret is 6.244 [6.168, 6.320], compared with 0.840 [0.816, 0.863] under upfront supply. This illustrates the cost of gradual replenishment even with optimal decisions given the distribution. The tested grid is below the explicit large-horizon threshold of Theorem 3. It cannot establish the asymptotic exponent.
 
-The separate non-degenerate instance uses the three paying types and probabilities (0.2, 0.1, 0.7). The practical Algorithm 2 variant uses one warm-up batch and batch length twice the ceiling of three times log base two of T. Over 1,000 independent paths at each horizon, mean regret is 59.50 [58.87, 60.12] at T = 512 and 127.24 [126.27, 128.21] at T = 262,144. The curve has local decreases. The arrival law, control policy and horizon grid differ from the first panel, so the levels across panels do not identify a causal effect of degeneracy.
+### Non-degenerate instance
 
-**Suggested figure caption.** Finite-support experiments. Panel A compares optimal online policies under gradual and upfront supply for the same total endowment and paired order sequences from Section 5.2. Panel B evaluates the batched policy on a separate instance with a non-degenerate induced LP. Points show mean regret relative to the prefix-feasible integer hindsight optimum. Error bars give pointwise 95% confidence intervals over 10,000 paired paths in A and 1,000 paths in B. Some intervals are narrower than the symbols.
+[Timing figure](../outputs/review/figures/finite_degenerate.pdf) · [Policy figure](../outputs/review/figures/finite_nondegenerate.pdf) · [Pathwise data](../outputs/review/data/regular.csv)
+
+The separate non-degenerate instance assigns probabilities (0.2, 0.1, 0.7) to the three paying types. Algorithms 1 and 2 use practical constants. Adapted [AIR](https://arxiv.org/pdf/2408.00465) uses the empirical type mix and plans with current stock plus all remaining deterministic supply. All policies check physical inventory before the current refill. The same 1,000 paths and the same integer hindsight reward are used for each policy at a given horizon.
+
+| T | Algorithm 1 | Algorithm 2 | Adapted AIR | Algorithm 1 minus 2, paired 95% CI | AIR minus 2, paired 95% CI |
+|---:|---:|---:|---:|---:|---:|
+| 512 | 28.31 | 59.50 | 16.86 | −31.18 [−31.64, −30.72] | −42.63 [−43.48, −41.79] |
+| 4,096 | 82.13 | 96.18 | 19.22 | −14.05 [−14.77, −13.32] | −76.96 [−78.06, −75.86] |
+| 8,192 | 117.74 | 106.22 | 20.15 | 11.52 [10.67, 12.36] | −86.07 [−87.29, −84.85] |
+| 262,144 | 736.40 | 127.24 | 19.90 | 609.16 [607.33, 610.99] | −107.34 [−108.74, −105.94] |
+
+Algorithm 2 has lower average regret than Algorithm 1 at the six tested horizons starting at 8,192. Adapted AIR has the lowest average regret throughout this grid. These observations concern one instance and the specified parameters. They do not establish a uniform ranking or an asymptotic rate.
+
+Both finite figures show pointwise 95% intervals and give the numerical intervals at the largest horizon. The non-degenerate plot uses log scales on both axes. The timing experiment uses a linear regret axis. Compare schedules within the first figure and policies within the second.
 
 ## R1.3.5(c) — Uncertainty in the continuous experiments
 
@@ -38,9 +51,9 @@ The paired intervals are above zero at all 96 settings with T at least 2,000. Am
 
 **Suggested figure caption.** Empirical terminal LP gaps, stockout counts and inventory trajectories on continuous inputs. Lines and shaded bands in the first two columns give sample means and pointwise 95% confidence intervals across 100 independent seeds. The third column shows a single resource trajectory on one matched path at T = 50,000. The terminal LP relaxes integrality and intermediate inventory constraints.
 
-## Before incorporating the figures into Section 7 and EC.6
+## Continuous design changes from the original manuscript
 
-| Item | Manuscript or legacy description | Evidence from this repository |
+| Item | Original description | Evidence from this repository |
 |---|---|---|
 | Replicates | 500 | 100 distinct seed IDs per cell, 2000–2099. No extra replicates are inferred. |
 | Noise in Input II | Variance 5 per the table footnote | NumPy uses standard deviation 5, hence variance 25. The selected raw records and 12 small LP re-solves support the generator convention. |

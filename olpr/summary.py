@@ -37,10 +37,18 @@ def finite(data):
         if not (df.regret == df.hindsight - df.reward).all() or (df.regret < 0).any():
             raise ValueError("Invalid pathwise regret")
         table = df.pivot(index=["T", "trial"], columns="policy", values="regret")
+        expected = {"upfront", "gradual"} if mode == "hard" else {"batch", "dual", "air"}
+        if set(table.columns) != expected or sorted(df["T"].unique()) != design[mode]["horizons"]:
+            raise ValueError("Rerun the finite stage to generate all horizons and policies")
         if table.isna().any().any():
             raise ValueError("Missing path in paired comparison")
         if mode == "hard":
             table["paired"] = table.gradual - table.upfront
+        else:
+            if (df.groupby(["T", "trial"]).hindsight.nunique() != 1).any():
+                raise ValueError("Inconsistent paired hindsight")
+            for name in ("air", "dual"):
+                table[name + "_minus_batch"] = table[name] - table.batch
         for horizon, g in table.groupby(level="T"):
             if len(g) != design[mode]["paths"]:
                 raise ValueError("Wrong trial count")

@@ -1,0 +1,2 @@
+# Preserve the CSV writer's record separators and the audited byte hashes.
+outputs/review/data/*.csv -text whitespace=cr-at-eol

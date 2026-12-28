@@ -63,32 +63,57 @@ def header(fig, title, subtitle):
     fig.text(.053, .887, subtitle, color=MUTED, fontsize=10, va="top")
 
 
+def finite_panel(fig, frame, mode):
+    hard = mode == "hard"
+    series = ([("gradual", ORANGE, "Gradual supply", "o"),
+               ("upfront", BLUE, "Upfront supply", "s")] if hard else
+              [("dual", BLUE, "Algorithm 1", "s"), ("batch", TEAL, "Algorithm 2", "o"),
+               ("air", ORANGE, "Adapted AIR", "^")])
+    ax = fig.add_axes([.10, .235, .545, .68])
+    legend = fig.add_axes([.695, .06, .30, .91])
+    legend.set(xlim=(0, 1), ylim=(0, 1))
+    legend.set_axis_off()
+    ax.set_xscale("log", base=2)
+    setup(ax, "", r"Horizon $T$  (log scale)", "Mean regret" if hard else "Mean regret (log scale)")
+    data = frame[frame.model == mode]
+    ticks = np.sort(data["T"].unique())
+    ax.set_xlim(ticks[0]/1.2, ticks[-1]*1.2)
+    if len(ticks) > 7:
+        ticks = ticks[[0, 2, 4, 6, -1]]
+    ax.set_xticks(ticks, [f"{v:,}" for v in ticks])
+    legend.text(.04, .92, f"T = {ticks[-1]:,}", weight="bold", fontsize=11)
+    legend.text(.04, .84, "Mean and 95% CI", color=MUTED, fontsize=9.5)
+    legend.plot([.04, .92], [.79, .79], color="#C7D4DD", lw=.8)
+    for i, (key, color, name, marker) in enumerate(series):
+        rows = data[data.policy == key].sort_values("T")
+        estimate(ax, rows, color, name, marker, bars=True)
+        y = (.64 - .34*i) if hard else (.687 - .246*i)
+        legend.plot([.05,.19], [y,y], lw=2, color=color)
+        legend.plot(.12, y, marker, color=color, mfc="white", ms=5, mew=1.2)
+        legend.text(.245, y, name, va="center", weight="bold", color=color, fontsize=10)
+        row = rows.iloc[-1]
+        legend.text(.04, y-.115, f"{row['mean']:.2f}  [{row.low:.2f}, {row.high:.2f}]",
+                    va="center", fontsize=9.4)
+    if hard:
+        ax.set_ylim(0, data.high.max()*1.09)
+    else:
+        ax.set_yscale("log")
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:,.0f}"))
+        ax.set_yticks([10, 20, 50, 100, 200, 500, 1000])
+        ax.set_ylim(.80*data[data.policy == "air"].low.min(), 1.24*data.high.max())
+        ax.minorticks_off()
+
+
 def finite(frame, directory, book):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 4.5))
-    fig.subplots_adjust(left=.073, right=.968, top=.76, bottom=.17, wspace=.23)
-    fig.text(.052, .96, "Finite-support orders", fontsize=15, weight="bold", va="top")
-    fig.text(.052, .89, "Mean regret against the prefix-feasible integer optimum   ·   Pointwise 95% confidence intervals",
-             fontsize=10, color=MUTED, va="top")
-    for ax, title, policies in [
-        (a, "A    Degenerate LP  ·  Optimal online policies",
-         [("gradual", ORANGE, "Gradual supply", "o"), ("upfront", BLUE, "Upfront supply", "s")]),
-        (b, "B    Non-degenerate LP  ·  Batched policy",
-         [("batch", TEAL, "Algorithm 2 variant", "o")])]:
-        ax.set_xscale("log", base=2)
-        for key, col, name, marker in policies:
-            g = frame[frame.policy == key].sort_values("T")
-            estimate(ax, g, col, name, marker, bars=True)
-        ticks = g["T"].to_numpy()
-        ax.set_xlim(ticks[0] / 1.25, ticks[-1] * 1.25)
-        if len(ticks) > 7:
-            ticks = np.unique(np.r_[ticks[::3], ticks[-1]])
-        ax.set_xticks(ticks, [f"{v:,}" for v in ticks])
-        setup(ax, title, r"Horizon $T$  (log scale)", "Mean regret")
-        ax.set_ylim(0, g.high.max()*1.14 if ax is b else frame.query("model=='hard'").high.max()*1.13)
-        ax.legend(loc="upper left" if ax is a else "lower right", handlelength=2.1, fontsize=9.5)
-        ax.text(.04, .94 if ax is b else .73, f"{int(g.n.iloc[0]):,} paths per horizon",
-                transform=ax.transAxes, va="top", fontsize=9, color=MUTED)
-    save(fig, directory, "finite_support", book)
+    combined = plt.figure(figsize=(8, 6.8))
+    pages = combined.subfigures(2, 1)
+    for page, mode, name in zip(pages, ("hard", "regular"),
+                                ("finite_degenerate", "finite_nondegenerate")):
+        fig = plt.figure(figsize=(8, 3.1))
+        finite_panel(fig, frame, mode)
+        save(fig, directory, name, book)
+        finite_panel(page, frame, mode)
+    save(combined, directory, "finite_support")
 
 
 def horizon(ax, last=100000):

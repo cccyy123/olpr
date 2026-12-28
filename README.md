@@ -31,7 +31,7 @@ For a single step, use `python -m olpr archive` to extract the archived observat
 | Question | Design | Comparison |
 | --- | --- | --- |
 | Does the timing of supply matter on the Section 5.2 instance? | 10,000 paired samples at each of 7 horizons, 32 to 2,048 | The best policy knowing the distribution under each timing regime, with identical total supply |
-| What happens for a non-degenerate finite LP? | 1,000 paths at each of 10 horizons, 512 to 262,144 | Algorithm 2 with practical batching constants, evaluated against exact integer hindsight |
+| How do three online rules perform on a non-degenerate instance? | 1,000 paired paths at each of 10 horizons, 512 to 262,144 | Algorithms 1 and 2 with practical constants and adapted AIR, all against the same prefix-feasible integer optimum |
 | How uncertain are the continuous-input plots? | Inputs I and II, 5 and 10 resources, 33 horizons, 100 matched seeds each | Terminal LP gaps, stockouts and paired reward differences with pointwise 95% intervals |
 
 The timing comparison holds the arrival law and order sequence fixed. Each policy faces the hindsight optimum for its own supply path. The two finite panels use different order laws and different policies. Their vertical scales should be read separately.
@@ -42,13 +42,15 @@ The timing comparison holds the arrival law and order sequence fixed. Each polic
 
 | File in `outputs/review/figures/` | Use |
 | --- | --- |
-| [finite_support.pdf](outputs/review/figures/finite_support.pdf) | New evidence for R1.3.5(a) |
+| [finite_degenerate.pdf](outputs/review/figures/finite_degenerate.pdf) | Section 7.1, supply timing and optimal online policies |
+| [finite_nondegenerate.pdf](outputs/review/figures/finite_nondegenerate.pdf) | Section 7.1, unknown-distribution policy comparison |
+| [finite_support.pdf](outputs/review/figures/finite_support.pdf) | Combined preview of the two finite experiments |
 | [continuous_m5.pdf](outputs/review/figures/continuous_m5.pdf) | Section 7 layout, including both input models |
 | [continuous_m10.pdf](outputs/review/figures/continuous_m10.pdf) | EC.6 layout |
 | [continuous_paired.pdf](outputs/review/figures/continuous_paired.pdf) | Paired reward gain with short horizons shown separately |
 | `panels/` | 12 individual panels in PDF and PNG for typesetting |
 
-The continuous figures use the saved terminal LP benchmark. **Check the [manuscript discrepancies](docs/results.md) before replacing any panel.** The archived design and the current manuscript differ in trial count, noise parameterization and baseline information.
+The continuous figures use the saved terminal LP benchmark. The [results notes](docs/results.md) document the trial count, noise parameterization and baseline information used in those runs.
 
 ## Layout
 
@@ -57,7 +59,7 @@ configs/                Paper and smoke grids
 olpr/
   __main__.py           Stage selection and manifest
   archive.py            Archive filters, data validation, stockouts and trajectories
-  finite.py             Models, exact hindsight, Bellman recursion and batched policy
+  finite.py             Models, exact hindsight, Bellman recursion, Algorithms 1 and 2, AIR
   runner.py             Trial generation and CSV export
   summary.py            Matched comparisons and Student intervals
   figures.py            Headless rendering of all panels
@@ -66,7 +68,7 @@ tests/                  Exhaustive small instances and statistical checks
 outputs/review/
   data/                 Per-path CSVs, inventory traces, summaries and design
   figures/              PDF and PNG exports
-  figures.pdf           Four-page booklet
+  figures.pdf           Five-page booklet
   manifest.json         Versions and hashes of inputs, code and tables
 exp_results/            Original exp40, exp42 and exp43 archives
 docs/                   Methods, findings and original instructions

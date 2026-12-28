@@ -48,11 +48,29 @@ $$
 
 The policy sees the current order and knows the law. It never sees future realizations. Each resource can use at most $n$ tokens over $n$ periods, so stocks above $n$ are equivalent. The tables store only reachable ranges, two rolling value layers, and a decision mask for each state. We simulate these decisions and report the sample mean of the pathwise hindsight gap. The expected online values from Bellman recursion are also saved as an independent diagnostic. Computations use floating point. Dense masks have cubic memory growth, so the full grid ends at $T=2048$.
 
-### Non-degenerate Algorithm 2 experiment
+### Non-degenerate policy comparison
+
+All three policies start empty and see exactly the same 1,000 paths at each horizon. They know the deterministic supply schedule. They do not receive the order probabilities or any future orders. Each checks feasibility before crediting the current unit of supply, as in Algorithms 1 and 2. The integer hindsight benchmark uses the full model, including the current supply. It is shared by all three policies on each path.
+
+**Algorithm 1** (CSV key `dual`) rejects the first $\lceil\sqrt{T\ln T}\rceil$ orders and then updates the price with step $1/\sqrt{T\ln T}$. These practical coefficients preserve the theoretical dependence on the horizon. The unconstrained price proposal drives the projected update even on stockouts. Only feasible acceptances generate reward and use inventory. Prices are stored in multiples of the step size.
+
+**Algorithm 2** (CSV key `batch`) retains the practical parameters and paths from the original finite experiment.
 
 The induced LP for probabilities $(0.2,0.1,0.7)$ has the unique optimum $X=(0.2,0.1,0.3)$. All of the first two types fit on resource 1. On resource 2, a joint order has priority over a singleton. The three positive acceptance variables, one positive rejection variable and one positive resource slack give $m+n=5$ positive variables. The zero-reward dummy type is absent.
 
 The implementation uses one warm-up batch and even batch length $\kappa=2\lceil 3\log_2 T\rceil$. These are practical constants. We retain the pseudocode's pre-refill feasibility check, accept all feasible binding types, and use the previous batch to update budgets. No distribution parameters are passed to the policy. For counts $(a,b,c)$ in a full batch, let $q=\kappa/2$. The plan for joint orders is $x=\min(a,\max(0,q-\min(b,c)))$ and the singleton plans are $\min(b,q-x),\min(c,q-x)$. This solves the empirical LP because a joint order earns more than one singleton and less than two. The policy also handles a partial final batch. Non-monotonicity is possible when batch lengths and the final remainder change with $T$.
+
+**Adapted AIR** (CSV key `air`) follows Algorithm 1 and Sections 2.2 and 4.1 of [Li, Wang and Zhang, Infrequent Resolving Algorithm for Online Linear Programming](https://arxiv.org/pdf/2408.00465). For $a=0.7$ and $K=\lceil\log_{1/a}(\log_3 T)\rceil$, solve at $T/2$, $\lceil T^{a^k}\rceil$ and $\lceil T-T^{a^k}\rceil$ for $1\le k\le K$. These are one-based periods on the even horizon grid. Before the first solve the acceptance quotas are zero.
+
+At a solve in period $t$, forecast $d_i=(T-t+1)N_i(t-1)/(t-1)$ from past counts. The virtual budget for each resource is pre-refill stock plus $T-t+1$. Divide this by two to obtain token budgets $c_1,c_2$. The joint allocation is
+
+$$
+u_1=\min\{d_1,c_1,c_2,\max(0,c_1-d_2,c_2-d_3)\}.
+$$
+
+Set $u_2=\min(d_2,c_1-u_1)$ and $u_3=\min(d_3,c_2-u_1)$. Each extra joint order earns three and costs two per displaced singleton. It is profitable until both singletons are displaced. Keep a common denominator $t-1$ so that ties are exact. Accept a physically feasible type $i$ if $u_i\ge1$ and $2u_i\ge d_i$. Decrement $d_i$ on every arrival of that type and $u_i$ on acceptance. Recompute the vectors at the next solve. Only the budget and feasibility treatment change for replenishment. The classical AIR guarantee does not automatically extend to this setting.
+
+In `finite_summary.csv`, `air_minus_batch` and `dual_minus_batch` subtract Algorithm 2 regret from the named comparator's regret path by path. Positive values favor Algorithm 2. The hard-instance contrast `paired` is gradual minus upfront regret. The two comparisons have different order laws and cannot identify the effect of degeneracy by comparing levels.
 
 ## Continuous archive
 

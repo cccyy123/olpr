@@ -132,6 +132,87 @@ def batch_online(orders, length=None, warmup=1):
     return reward
 
 
+def dual_online(orders):
+    """Algorithm 1 with unit warm-up and step-size coefficients.
+
+    The price recursion uses unconstrained proposals, even after a stockout.
+    Represent prices in multiples of the step to prevent drift from rounding.
+    """
+    T, paths = orders.shape
+    scale = math.sqrt(T * math.log(T))
+    start = math.ceil(scale)
+    stock = np.full((2, paths), start, dtype=np.int64)
+    price = np.zeros_like(stock)
+    reward = np.zeros(paths, dtype=np.int64)
+    for typ in orders[start:]:
+        a, b = typ != 2, typ != 1
+        propose = (2 + (typ == 0)) * scale > 2 * (price[0]*a + price[1]*b)
+        take = propose & (~a | (stock[0] >= 2)) & (~b | (stock[1] >= 2))
+        price[0] += 2*(a & propose) - 1
+        price[1] += 2*(b & propose) - 1
+        np.maximum(price, 0, out=price)
+        stock[0] += 1 - 2*(a & take)
+        stock[1] += 1 - 2*(b & take)
+        reward += (2 + (typ == 0))*take
+    return reward
+
+
+def air_schedule(T):
+    """One-based AIR schedule, Li, Wang & Zhang (2024), §§2.2 and 4.1."""
+    if T < 4 or T % 2:
+        raise ValueError("Use even regular horizons >= 4")
+    alpha = 0.7  # alpha = beta in the original numerical experiments
+    levels = math.ceil(math.log(math.log(T, 3), 1 / alpha))
+    times = {T // 2}
+    for k in range(1, levels + 1):
+        power = T ** (alpha ** k)
+        times.update((math.ceil(power), math.ceil(T - power)))
+    return times
+
+
+def air_plan(demand, capacity):
+    """Three-type fluid LP, with unequal capacities in two-unit tokens."""
+    joint, first, second = demand
+    a, b = capacity
+    # The marginal gain from a joint acceptance is 3 minus 2 per
+    # displaced singleton. Stop when both singleton types are displaced.
+    x = np.minimum(np.minimum(a, b), np.clip(np.maximum(a-first, b-second), 0, joint))
+    return np.array([x, np.minimum(first, a-x), np.minimum(second, b-x)])
+
+
+def air_online(orders):
+    """Adapt AIR to unit replenishments, checking pre-refill feasibility.
+
+    Keep quotas and demand in units of 1/(t-1) after a solve at t.
+    Even horizons imply integral remaining token budgets, so all argmax
+    tests (including ties) are exact.
+    """
+    T, paths = orders.shape
+    times = air_schedule(T)
+    stock = np.zeros((2, paths), dtype=np.int64)
+    seen = np.zeros((3, paths), dtype=np.int64)
+    quota, demand = np.zeros_like(seen), np.zeros_like(seen)
+    unit = 1
+    reward = np.zeros(paths, dtype=np.int64)
+    cols = np.arange(paths)
+    for t, typ in enumerate(orders, 1):
+        if t in times:
+            left, unit = T-t+1, t-1
+            demand = seen * left
+            quota = air_plan(demand, ((stock + left)//2)*unit)
+        a, b = typ != 2, typ != 1
+        u = quota[typ, cols]
+        take = ((u >= unit) & (2*u >= demand[typ, cols])
+                & (~a | (stock[0] >= 2)) & (~b | (stock[1] >= 2)))
+        seen[typ, cols] += 1
+        demand[typ, cols] -= unit
+        quota[typ, cols] -= unit*take
+        stock[0] += 1 - 2*(a & take)
+        stock[1] += 1 - 2*(b & take)
+        reward += (2 + (typ == 0))*take
+    return reward
+
+
 def simulate(horizons, paths, seed, mode):
     """Yield independent paths at each T, paired across timing regimes."""
     horizons = sorted(horizons)
@@ -153,12 +234,17 @@ def simulate(horizons, paths, seed, mode):
         # Separate batches of paths control peak memory without changing
         # the random stream for any given trial.
         for T in horizons:
-            best, online = [], []
+            best = []
+            policies = {"batch": batch_online, "dual": dual_online, "air": air_online}
+            online = {name: [] for name in policies}
             for start in range(0, paths, 1024):
                 rng = np.random.default_rng([seed, 1, T, start])
                 n = min(1024, paths - start)
                 orders = rng.integers(10, size=(T, n), dtype=np.uint8)
                 orders = REGULAR_TYPES[orders]
                 best.append(hindsight(orders))
-                online.append(batch_online(orders))
-            yield T, "batch", np.concatenate(best), np.concatenate(online), None
+                for name, policy in policies.items():
+                    online[name].append(policy(orders))
+            optimum = np.concatenate(best)
+            for name, values in online.items():
+                yield T, name, optimum, np.concatenate(values), None
