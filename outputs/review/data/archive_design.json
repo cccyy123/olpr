@@ -1,0 +1,18 @@
+{
+  "archive": {
+    "I": {
+      "experiment": 40,
+      "dist_idx": 1,
+      "gamma": 0
+    },
+    "II": {
+      "experiment": 42,
+      "dist_idx": 2,
+      "gamma": 5
+    }
+  },
+  "dimensions": [
+    5,
+    10
+  ]
+}

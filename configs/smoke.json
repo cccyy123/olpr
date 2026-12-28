@@ -1,0 +1,35 @@
+{
+  "seed": 20261228,
+  "hard": {
+    "horizons": [
+      16,
+      32,
+      64
+    ],
+    "paths": 100
+  },
+  "regular": {
+    "horizons": [
+      128,
+      256,
+      512
+    ],
+    "paths": 100
+  },
+  "archive": {
+    "I": {
+      "experiment": 40,
+      "dist_idx": 1,
+      "gamma": 0
+    },
+    "II": {
+      "experiment": 42,
+      "dist_idx": 2,
+      "gamma": 5
+    }
+  },
+  "dimensions": [
+    5,
+    10
+  ]
+}

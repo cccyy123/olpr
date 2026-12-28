@@ -1,100 +1,75 @@
 # Online Linear Programming with Replenishment
 
-Experiment code and saved results imported from `final_code.zip`.
+Reproducible experiments for Reviewer 1, comments 3.5(a) and 3.5(c). The finite-support study uses new simulations. The continuous-input study reanalyzes the original seed-level records, preserving the archived code and plots.
 
-## Files
+[Figure booklet](outputs/review/figures.pdf) · [Results and manuscript notes](docs/results.md) · [Model and computation](docs/methods.md) · [Original runner](docs/legacy.md) · [Working conventions](AGENTS.md)
 
-| Path | Contents |
-| --- | --- |
-| `algorithm.py` | Offline benchmarks, the adapted baseline, and our algorithm |
-| `utils.py` | Input distribution generators |
-| `multiprocess.py` | Parallel experiment runner and summary plots |
-| `bash_exp1.sh`, `bash_exp2.sh` | Original full experiment configurations |
-| `plot_1.py`, `plot_2.py` | Regret and stockout plots from archived records |
-| `plot_3.py` | Inventory trajectories from archived records |
-| `exp_results/` | Original result records and 496 PNG figures |
+## Reproduce
 
-## Setup
-
-Use Python 3 and run commands from the repository root:
+Use Python 3.12 and run from the repository root. The revision workflow does not require PuLP, CBC or a commercial solver.
 
 ```bash
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-review.txt
+python -m unittest discover -s tests -v
+python -m olpr all
+python -m olpr.audit
 ```
 
-The optimization routines use PuLP's `PULP_CBC_CMD` solver. Check that CBC is
-available in your environment before running experiments:
+The full run uses a few GB of RAM. It regenerates files under `outputs/review/`. For a quick end-to-end check, reduce the finite simulation grid and write to a different directory.
 
 ```bash
-python -c 'import pulp; print(pulp.PULP_CBC_CMD().available())'
+python -m olpr all --config configs/smoke.json --out outputs/smoke
+python -m olpr.audit --out outputs/smoke
 ```
 
-## Run experiments
+For a single step, use `python -m olpr archive` to extract the archived observations, `python -m olpr finite` to run both discrete models, or `python -m olpr plot` to rebuild summaries and figures from saved observations. Keep the same config and output directory for all steps. The full command executes those three steps in order. Archived observations are needed only for extraction and the independent archive audit.
 
-A small run (one worker, one seed, one horizon):
+## Experiments
 
-```bash
-MPLBACKEND=Agg python multiprocess.py \
-  --exp_idx 100 --num_threads 1 --num_seeds 1 \
-  --dist_idx 1 --ms 5 --Ts 100 --gammas 0
-```
-
-Results are written to `exp_results/exp100/`. Choose a new `--exp_idx` to
-avoid overwriting archived results. New experiment directories are ignored by Git.
-
-The original full sweeps are:
-
-```bash
-MPLBACKEND=Agg bash bash_exp1.sh
-MPLBACKEND=Agg bash bash_exp2.sh
-```
-
-These scripts request **72 worker processes and 100 seeds**, with horizons up
-to 100,000. Reduce `--num_threads` and the parameter grid for a smaller machine.
-They write to `exp1` and `exp2`; the archived runs retain their original IDs.
-
-Distribution indices in `multiprocess.py` are:
-
-| Index | Generator | Input |
+| Question | Design | Comparison |
 | --- | --- | --- |
-| 0 | `distribution_generator_20` | Uniform rewards/consumption, constant replenishment |
-| 1 | `distribution_generator_21` | Uniform rewards/consumption, uniform replenishment |
-| 2 | `distribution_generator_22` | Normal consumption, reward equal to total consumption plus normal noise, uniform replenishment |
+| Does the timing of supply matter on the Section 5.2 instance? | 10,000 paired samples at each of 7 horizons, 32 to 2,048 | The best policy knowing the distribution under each timing regime, with identical total supply |
+| What happens for a non-degenerate finite LP? | 1,000 paths at each of 10 horizons, 512 to 262,144 | Algorithm 2 with practical batching constants, evaluated against exact integer hindsight |
+| How uncertain are the continuous-input plots? | Inputs I and II, 5 and 10 resources, 33 horizons, 100 matched seeds each | Terminal LP gaps, stockouts and paired reward differences with pointwise 95% intervals |
 
-The runner measures regret against `benchmark_relaxed`, which relaxes both
-integrality and intermediate inventory constraints. It is an upper benchmark,
-not the exact offline integer optimum with all prefix constraints.
+The timing comparison holds the arrival law and order sequence fixed. Each policy faces the hindsight optimum for its own supply path. The two finite panels use different order laws and different policies. Their vertical scales should be read separately.
 
-## Replot the saved results
+## Figures
 
-```bash
-MPLBACKEND=Agg python plot_1.py  # exp40: regret and stockouts
-MPLBACKEND=Agg python plot_2.py  # exp42: regret and stockouts
-MPLBACKEND=Agg python plot_3.py  # exp43: inventory trajectories
+![Finite support](outputs/review/figures/finite_support.png)
+
+| File in `outputs/review/figures/` | Use |
+| --- | --- |
+| [finite_support.pdf](outputs/review/figures/finite_support.pdf) | New evidence for R1.3.5(a) |
+| [continuous_m5.pdf](outputs/review/figures/continuous_m5.pdf) | Section 7 layout, including both input models |
+| [continuous_m10.pdf](outputs/review/figures/continuous_m10.pdf) | EC.6 layout |
+| [continuous_paired.pdf](outputs/review/figures/continuous_paired.pdf) | Paired reward gain with short horizons shown separately |
+| `panels/` | 12 individual panels in PDF and PNG for typesetting |
+
+The continuous figures use the saved terminal LP benchmark. **Check the [manuscript discrepancies](docs/results.md) before replacing any panel.** The archived design and the current manuscript differ in trial count, noise parameterization and baseline information.
+
+## Layout
+
+```text
+configs/                Paper and smoke grids
+olpr/
+  __main__.py           Stage selection and manifest
+  archive.py            Archive filters, data validation, stockouts and trajectories
+  finite.py             Models, exact hindsight, Bellman recursion and batched policy
+  runner.py             Trial generation and CSV export
+  summary.py            Matched comparisons and Student intervals
+  figures.py            Headless rendering of all panels
+  audit.py              Output checks and independent LP solves
+tests/                  Exhaustive small instances and statistical checks
+outputs/review/
+  data/                 Per-path CSVs, inventory traces, summaries and design
+  figures/              PDF and PNG exports
+  figures.pdf           Four-page booklet
+  manifest.json         Versions and hashes of inputs, code and tables
+exp_results/            Original exp40, exp42 and exp43 archives
+docs/                   Methods, findings and original instructions
 ```
 
-These commands overwrite the corresponding PNGs in the archived plot folders.
-The plot scripts retain their original parameter selections. The historical
-configuration notes are in `exp_results/README.md`; when those notes disagree
-with the saved records, use the records' parameter fields.
-
-The two large JSON files under `exp_results/exp43/results/` are stored as
-`.json.gz` to fit individual Git file sizes. Compression is lossless;
-`plot_3.py` reads them directly. To obtain the original JSON locally:
-
-```bash
-gzip -dk exp_results/exp43/results/results_test1.json.gz
-gzip -dk exp_results/exp43/results/results_test2.json.gz
-```
-
-## Import notes
-
-The archive's nested Git history and macOS metadata were excluded. The original
-algorithms, numerical parameters, saved records, and figures are preserved.
-The runner's fixed affinity to CPU IDs 0–79 was removed so it can start on macOS
-and machines with fewer CPUs; parallelism remains controlled by `--num_threads`.
-Only the large-result loading in `plot_3.py` was changed for gzip storage.
-Dependency versions are not an exact reconstruction of the original experiment
-environment; the archive did not provide a lockfile.
+The historical top-level scripts keep their paths for compatibility. See [legacy.md](docs/legacy.md) for the original sweeps. The archived plotting scripts write into the original plot directories. The revision pipeline writes separately.

@@ -1,0 +1,30 @@
+{
+  "python": "3.12.3",
+  "versions": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.9"
+  },
+  "sha256": {
+    "configs/paper.json": "5931b8bb637b1ede679d3f17ca8b1dd91483ea732db0c15117450774c1f20858",
+    "exp_results/exp40/results/results_test.json": "fd9c4f2acc809a738d5c24fc4b1fdbf416bedaed82b00e7d95fd8b67e1a4bbf7",
+    "exp_results/exp42/results/results_test.json": "594379ba3e102ce1e16b1ef935aca956edbb53e7ee08779a121c44e6ffe6d5d2",
+    "exp_results/exp43/results/results_test1.json.gz": "8bf51eed14603599134b0479c3ee276608ec507a6df7585255902a54a1c137ff",
+    "exp_results/exp43/results/results_test2.json.gz": "eb32bc89eb8c757e271eff97d1fee70096e76eef654548d627edcb7fb5005272",
+    "olpr/__init__.py": "37f20dfe4464683f48d1f3544a6389129f902e9127ac559b66746765684404c8",
+    "olpr/__main__.py": "492e37034967591e6250f6b947602dca676ec4c47dc056bbc075e846eaefa0cc",
+    "olpr/archive.py": "f3396cac32d748ac5e4efdb6d47b2606a15077797b9a23fe98886712840b11fa",
+    "olpr/audit.py": "d7305534951d35f705758d71736888903c8bba94e410144926664c5846956b43",
+    "olpr/figures.py": "5764d394a0b1d402c0104ce9c722ff29fa60406ee5010c66222efb977a616a64",
+    "olpr/finite.py": "c1e21775e9f145fd9e3732be71660ef060845baccdb7bdd46fec2df00301ebc7",
+    "olpr/runner.py": "17572c8b96c47b8941fad3ae2f693590138acbf7d7a60e54bc94d5e71397ba1f",
+    "olpr/summary.py": "8c28e884b87a0a1553b7889faba80c17b223be9f848de6d3a1419566d88223bd",
+    "outputs/review/data/continuous.csv": "b3a6e7df950c8528986407e852aa16d25b4b6d3cbd72006f799e0298b3b70b93",
+    "outputs/review/data/continuous_summary.csv": "12757a41293f684d13774db55efd1be3e728d9e493cfc599845651b19ec06b77",
+    "outputs/review/data/finite_summary.csv": "bf6ed66df972dc39c46865c4c04a9bb804bffea0df08683424bc95b1df0170bb",
+    "outputs/review/data/hard.csv": "fbaa6a7abae463e3fc48944b456f780ca51d385c40a110a13bde0440dd184634",
+    "outputs/review/data/inventory.npz": "49c454dc6406a22a902afc84b864702188eee920199d12027dfc5573eeeaf35b",
+    "outputs/review/data/regular.csv": "40e9a2c2a40f276c2879457283975d2eea9a2a03e996d2307f8785501cb40b6d"
+  }
+}

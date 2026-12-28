@@ -17,3 +17,7 @@ exp_results/exp*/
 
 # The large inventory traces are stored losslessly as .json.gz.
 exp_results/exp43/results/*.json
+
+# Scratch runs and unfinished CSV writes
+outputs/smoke/
+outputs/**/data/*.tmp
