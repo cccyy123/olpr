@@ -6,12 +6,12 @@ We simulate two resources. In the replenishment model both start empty and recei
 
 | Paper type | Consumption | Reward | Section 5.2 | Non-degenerate variant |
 | ---|---|---:|---:|---:|
-| 1 | (2,2) | 3 | 1/4 | 0.2 |
-| 2 | (2,0) | 2 | 1/4 | 0.1 |
+| 1 | (2,2) | 3 | 1/4 | 0.1 |
+| 2 | (2,0) | 2 | 1/4 | 0.2 |
 | 3 | (0,2) | 2 | 1/4 | 0.7 |
 | 4 | (0,0) | 0 | 1/4 | absent |
 
-All paths consist of independent draws. The hard case fixes total supply at $T$ units per resource. In the comparison model the decision maker receives all $T$ units at time zero and no replenishment. A paired trial uses the same order sequence in both models. Each policy is compared with integer hindsight under its own supply schedule. This isolates timing while keeping the total budget, order law, and knowledge of the distribution fixed.
+The configuration field `regular.type_weights` gives the three probabilities in tenths. Only the simulator uses these weights. All paths consist of independent draws. The hard case fixes total supply at $T$ units per resource. In the comparison model the decision maker receives all $T$ units at time zero and no replenishment. A paired trial uses the same order sequence in both models. Each policy is compared with integer hindsight under its own supply schedule. This isolates timing while keeping the total budget, order law, and knowledge of the distribution fixed.
 
 ### Exact integer hindsight
 
@@ -56,7 +56,7 @@ All three policies start empty and see exactly the same 1,000 paths at each hori
 
 **Algorithm 2** (CSV key `batch`) retains the practical parameters and paths from the original finite experiment.
 
-The induced LP for probabilities $(0.2,0.1,0.7)$ has the unique optimum $X=(0.2,0.1,0.3)$. All of the first two types fit on resource 1. On resource 2, a joint order has priority over a singleton. The three positive acceptance variables, one positive rejection variable and one positive resource slack give $m+n=5$ positive variables. The zero-reward dummy type is absent.
+The induced LP for probabilities $(0.1,0.2,0.7)$ has the unique optimum $X=(0.1,0.2,0.4)$. All of the first two types fit on resource 1. On resource 2, a joint order has priority over a singleton. The three positive acceptance variables, one positive rejection variable and one positive resource slack give $m+n=5$ positive variables. The zero-reward dummy type is absent.
 
 The implementation uses one warm-up batch and even batch length $\kappa=2\lceil 3\log_2 T\rceil$. These are practical constants. We retain the pseudocode's pre-refill feasibility check, accept all feasible binding types, and use the previous batch to update budgets. No distribution parameters are passed to the policy. For counts $(a,b,c)$ in a full batch, let $q=\kappa/2$. The plan for joint orders is $x=\min(a,\max(0,q-\min(b,c)))$ and the singleton plans are $\min(b,q-x),\min(c,q-x)$. This solves the empirical LP because a joint order earns more than one singleton and less than two. The policy also handles a partial final batch. Non-monotonicity is possible when batch lengths and the final remainder change with $T$.
 

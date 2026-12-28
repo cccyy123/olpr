@@ -21,16 +21,17 @@ At the longest horizon the gradual policy's mean regret is 6.244 [6.168, 6.320],
 
 [Timing figure](../outputs/review/figures/finite_degenerate.pdf) · [Policy figure](../outputs/review/figures/finite_nondegenerate.pdf) · [Pathwise data](../outputs/review/data/regular.csv)
 
-The separate non-degenerate instance assigns probabilities (0.2, 0.1, 0.7) to the three paying types. Algorithms 1 and 2 use practical constants. Adapted [AIR](https://arxiv.org/pdf/2408.00465) uses the empirical type mix and plans with current stock plus all remaining deterministic supply. All policies check physical inventory before the current refill. The same 1,000 paths and the same integer hindsight reward are used for each policy at a given horizon.
+The separate non-degenerate instance assigns probabilities (0.1, 0.2, 0.7) to the three paying types. Algorithms 1 and 2 use practical constants. Adapted [AIR](https://arxiv.org/pdf/2408.00465) uses the empirical type mix and plans with current stock plus all remaining deterministic supply. All policies check physical inventory before the current refill. The same 1,000 paths and the same integer hindsight reward are used for each policy at a given horizon.
 
 | T | Algorithm 1 | Algorithm 2 | Adapted AIR | Algorithm 1 minus 2, paired 95% CI | AIR minus 2, paired 95% CI |
 |---:|---:|---:|---:|---:|---:|
-| 512 | 28.31 | 59.50 | 16.86 | −31.18 [−31.64, −30.72] | −42.63 [−43.48, −41.79] |
-| 4,096 | 82.13 | 96.18 | 19.22 | −14.05 [−14.77, −13.32] | −76.96 [−78.06, −75.86] |
-| 8,192 | 117.74 | 106.22 | 20.15 | 11.52 [10.67, 12.36] | −86.07 [−87.29, −84.85] |
-| 262,144 | 736.40 | 127.24 | 19.90 | 609.16 [607.33, 610.99] | −107.34 [−108.74, −105.94] |
+| 512 | 32.19 | 64.69 | 24.64 | −32.50 [−32.95, −32.05] | −40.06 [−40.78, −39.34] |
+| 2,048 | 67.47 | 96.73 | 70.82 | −29.26 [−29.84, −28.67] | −25.91 [−26.86, −24.96] |
+| 4,096 | 97.86 | 101.20 | 132.57 | −3.33 [−4.03, −2.64] | 31.37 [30.13, 32.61] |
+| 8,192 | 141.58 | 114.18 | 254.44 | 27.41 [26.60, 28.22] | 140.27 [138.82, 141.71] |
+| 262,144 | 912.55 | 143.53 | 8,998.91 | 769.01 [766.89, 771.14] | 8,855.38 [8,843.40, 8,867.36] |
 
-Algorithm 2 has lower average regret than Algorithm 1 at the six tested horizons starting at 8,192. Adapted AIR has the lowest average regret throughout this grid. These observations concern one instance and the specified parameters. They do not establish a uniform ranking or an asymptotic rate.
+Adapted AIR has the lowest mean regret at 512 and 1,024, Algorithm 1 at 2,048 and 4,096, and Algorithm 2 at the six larger horizons. These comparisons are descriptive. The instance was selected after examining both arrival mixes. With the first two probabilities interchanged, adapted AIR had the lowest mean regret at all ten horizons (19.90 versus 127.24 for Algorithm 2 at 262,144). To replay that comparison, set `regular.type_weights` to `[2, 1, 7]` in a copy of the paper configuration and use a separate output directory.
 
 Both finite figures show pointwise 95% intervals and give the numerical intervals at the largest horizon. The non-degenerate plot uses log scales on both axes. The timing experiment uses a linear regret axis. Compare schedules within the first figure and policies within the second.
 

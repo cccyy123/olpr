@@ -10,7 +10,7 @@ import numpy as np
 
 REWARD = np.array([3, 2, 2, 0])
 USE = np.array([[1, 1], [1, 0], [0, 1], [0, 0]])
-REGULAR_TYPES = np.repeat(np.arange(3, dtype=np.uint8), [2, 1, 7])
+DEFAULT_WEIGHTS = (1, 2, 7)
 
 
 def hindsight(orders, upfront=False):
@@ -213,7 +213,7 @@ def air_online(orders):
     return reward
 
 
-def simulate(horizons, paths, seed, mode):
+def simulate(horizons, paths, seed, mode, type_weights=DEFAULT_WEIGHTS):
     """Yield independent paths at each T, paired across timing regimes."""
     horizons = sorted(horizons)
     if mode not in ("hard", "regular"):
@@ -231,6 +231,9 @@ def simulate(horizons, paths, seed, mode):
                 yield T, "upfront" if upfront else "gradual", best, online, expected[T]
             del masks
     else:
+        if len(type_weights) != 3 or any(type(w) is not int or w <= 0 for w in type_weights) or sum(type_weights) != 10:
+            raise ValueError("Expected three positive integer weights summing to ten")
+        regular_types = np.repeat(np.arange(3, dtype=np.uint8), type_weights)
         # Separate batches of paths control peak memory without changing
         # the random stream for any given trial.
         for T in horizons:
@@ -241,7 +244,7 @@ def simulate(horizons, paths, seed, mode):
                 rng = np.random.default_rng([seed, 1, T, start])
                 n = min(1024, paths - start)
                 orders = rng.integers(10, size=(T, n), dtype=np.uint8)
-                orders = REGULAR_TYPES[orders]
+                orders = regular_types[orders]
                 best.append(hindsight(orders))
                 for name, policy in policies.items():
                     online[name].append(policy(orders))

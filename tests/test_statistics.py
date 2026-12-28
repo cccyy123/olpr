@@ -4,7 +4,7 @@ import numpy as np
 from scipy.stats import t
 
 from olpr.archive import select
-from olpr.finite import simulate
+from olpr.finite import hindsight, simulate
 from olpr.summary import summarize
 
 
@@ -24,6 +24,15 @@ class StatisticsTests(unittest.TestCase):
         row = dict(dist_idx=2, C3=5, C4=.3, C5=1.7, Q1=.3, gamma=5, m=5)
         records = [row, dict(row, m=10), dict(row, gamma=.5), dict(row, gamma=1)]
         self.assertEqual(select(records, row, 5), [row])
+
+    def test_regular_weights(self):
+        draws = np.random.default_rng([327, 1, 64, 0]).integers(10, size=(64, 100), dtype=np.uint8)
+        for weights in ([1, 2, 7], [2, 1, 7]):
+            orders = np.where(draws < weights[0], 0, np.where(draws < 3, 1, 2))
+            observations = simulate([64], 100, 327, "regular", type_weights=weights)
+            np.testing.assert_array_equal(next(observations)[2], hindsight(orders))
+        with self.assertRaises(ValueError):
+            next(simulate([64], 100, 327, "regular", type_weights=[1, 1, 7]))
 
     def test_replay(self):
         for mode in ("regular", "hard"):

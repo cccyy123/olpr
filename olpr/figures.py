@@ -75,7 +75,7 @@ def finite_panel(fig, frame, mode):
     legend.set_axis_off()
     ax.set_xscale("log", base=2)
     setup(ax, "", r"Horizon $T$  (log scale)", "Mean regret" if hard else "Mean regret (log scale)")
-    data = frame[frame.model == mode]
+    data = frame[(frame.model == mode) & frame.policy.isin([key for key, _, _, _ in series])]
     ticks = np.sort(data["T"].unique())
     ax.set_xlim(ticks[0]/1.2, ticks[-1]*1.2)
     if len(ticks) > 7:
@@ -99,8 +99,8 @@ def finite_panel(fig, frame, mode):
     else:
         ax.set_yscale("log")
         ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:,.0f}"))
-        ax.set_yticks([10, 20, 50, 100, 200, 500, 1000])
-        ax.set_ylim(.80*data[data.policy == "air"].low.min(), 1.24*data.high.max())
+        ax.set_yticks([m * 10**k for k in range(5) for m in (1, 2, 5)])
+        ax.set_ylim(.80*data.low.min(), 1.24*data.high.max())
         ax.minorticks_off()
 
 

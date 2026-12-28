@@ -14,7 +14,8 @@
       256,
       512
     ],
-    "paths": 100
+    "paths": 100,
+    "type_weights": [1, 2, 7]
   },
   "archive": {
     "I": {
