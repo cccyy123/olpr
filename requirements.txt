@@ -1,0 +1,5 @@
+numpy
+matplotlib
+PuLP>=2.7,<4
+psutil
+tqdm

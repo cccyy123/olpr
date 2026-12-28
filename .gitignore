@@ -1,0 +1,19 @@
+.DS_Store
+._*
+__MACOSX/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.log
+
+# New experiment runs are local; the archived exp40/42/43 results are tracked.
+exp_results/exp*/
+!exp_results/exp40/
+!exp_results/exp42/
+!exp_results/exp43/
+
+# The large inventory traces are stored losslessly as .json.gz.
+exp_results/exp43/results/*.json
