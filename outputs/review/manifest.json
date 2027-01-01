@@ -16,7 +16,7 @@
     "olpr/__main__.py": "492e37034967591e6250f6b947602dca676ec4c47dc056bbc075e846eaefa0cc",
     "olpr/archive.py": "f3396cac32d748ac5e4efdb6d47b2606a15077797b9a23fe98886712840b11fa",
     "olpr/audit.py": "37a073864ae589a852360e24b6dc73bd11eb7314e626bb37ee7f3aeb7129be41",
-    "olpr/figures.py": "99e30d3380496cea98aca51c92bc9ef4ae72bcb2f1e4a7b4b9d8ca79fb4e080f",
+    "olpr/figures.py": "d2f33886b0b85171f429ed6afccc1ef09352827c7503aa7365f3a5a89d3ac749",
     "olpr/finite.py": "ca2cbb1edbfad8e0b843e7db343f1c65ea813d59ce781c8bc57adc26c0590ba3",
     "olpr/runner.py": "17572c8b96c47b8941fad3ae2f693590138acbf7d7a60e54bc94d5e71397ba1f",
     "olpr/summary.py": "d3c084c9e121957e0df2e5be9a92a188ce8d1adb3279008b935d398209ceb720",

@@ -111,21 +111,22 @@ def horizon(ax, last=100000):
 
 def panel(ax, rows, traces, model, m, metric, prefix="", standalone=False):
     names = {"gap": "Regret", "stockouts": "Stockout events", "inventory": "Inventory"}
-    title = prefix + names[metric]
+    title = f"{prefix}Random Input {model}   ·   {names[metric]}"
+    baseline, method = "Baseline (Li & Ye 2022)", "Our Method"
     if metric == "inventory":
-        for var, color, label in [("l_prev", BLUE, "Adapted baseline"), ("l", ORANGE, "Two-stage policy")]:
+        for var, color, label in [("l_prev", BLUE, baseline), ("l", ORANGE, method)]:
             values = traces[f"{model}_{m}_{var}"]
             ax.plot(np.arange(len(values)), values, color=color, lw=.65,
                     label=label, rasterized=True)
-        setup(ax, title, r"Period $t$")
+        setup(ax, title, r"$t$ (fix $T=50000$)", "Inventory level")
         ax.set_ylim(0, ax.get_ylim()[1]*1.1)
         horizon(ax, 50000)
     else:
         subset = rows[(rows.m == m) & (rows.model == model) & (rows.metric == metric)]
-        for p, c, name, marker in [("baseline", BLUE, "Adapted baseline", "o"),
-                                    ("two_stage", ORANGE, "Two-stage policy", "s")]:
+        for p, c, name, marker in [("baseline", BLUE, baseline, "o"),
+                                    ("two_stage", ORANGE, method, "s")]:
             estimate(ax, subset[subset.policy == p], c, name, marker)
-        setup(ax, title, r"Horizon $T$")
+        setup(ax, title, r"$T$", "Regret" if metric == "gap" else "Number of stockout events")
         horizon(ax)
         ax.set_ylim(bottom=min(0, subset[subset.policy != "paired"].low.min())-.035*ax.get_ylim()[1])
     if standalone:
@@ -137,7 +138,7 @@ def continuous(frame, traces, m, directory, book):
     fig.subplots_adjust(left=.065, right=.976, top=.857, bottom=.115, wspace=.26, hspace=.55)
     for row, model in enumerate(("I", "II")):
         for col, metric in enumerate(("gap", "stockouts", "inventory")):
-            prefix = f"{'ABCDEF'[3*row+col]}    Input {model}   ·   "
+            prefix = f"{'ABCDEF'[3*row+col]}    "
             panel(axes[row, col], frame, traces, model, m, metric, prefix)
             single, ax = plt.subplots(figsize=(5.0, 3.65))
             single.subplots_adjust(left=.145, right=.96, bottom=.165, top=.89)
