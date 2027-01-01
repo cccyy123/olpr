@@ -15,7 +15,7 @@ The configuration field `regular.type_weights` gives the three probabilities in 
 
 ### Exact integer hindsight
 
-The implementation in `olpr/finite.py` uses the following special structure. Let $J(t)$ count joint arrivals, $S_j(t)$ count singleton arrivals for resource $j$, and $B(t)$ equal $\lfloor t/2\rfloor$ for gradual replenishment or $\lfloor T/2\rfloor$ for upfront supply. Counts at $t=0$ are zero. Define
+The implementation in `olpr/finite.py` uses the following special structure. Let $J(t)$ count joint arrivals, $S_j(t)$ count singleton arrivals for resource $j$, and $B(t)$ equal $\lfloor t/2\rfloor$ with replenishment or $\lfloor T/2\rfloor$ without replenishment. Counts at $t=0$ are zero. Define
 
 $$
 D_j=\max_{0\le t\le T}\{J(t)+S_j(t)-B(t)\},\qquad

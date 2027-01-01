@@ -8,14 +8,14 @@ The revision outputs live under [outputs/review](../outputs/review/). Read [meth
 
 On the Section 5.2 instance, the only difference between the two treatments is when supply becomes available. The comparison uses 10,000 paired order paths per horizon. Both policies know the law. Hindsight is the feasible integer optimum under the corresponding timing regime.
 
-| T | Gradual supply | Upfront supply | Paired regret difference |
+| T | With replenishment | Without replenishment | Paired regret difference |
 |---:|---:|---:|---:|
 | 32 | 0.947 | 0.490 | 0.457 [0.436, 0.478] |
 | 128 | 1.903 | 0.664 | 1.240 [1.208, 1.272] |
 | 512 | 3.508 | 0.794 | 2.714 [2.666, 2.762] |
 | 2,048 | 6.244 | 0.840 | 5.404 [5.328, 5.480] |
 
-At the longest horizon the gradual policy's mean regret is 6.244 [6.168, 6.320], compared with 0.840 [0.816, 0.863] under upfront supply. This illustrates the cost of gradual replenishment even with optimal decisions given the distribution. The tested grid is below the explicit large-horizon threshold of Theorem 3. It cannot establish the asymptotic exponent.
+At the longest horizon, mean regret is 6.244 [6.168, 6.320] with replenishment and 0.840 [0.816, 0.863] without replenishment. This illustrates the cost of gradual replenishment even with optimal decisions given the distribution. The tested grid is below the explicit large-horizon threshold of Theorem 3. It cannot establish the asymptotic exponent.
 
 ### Non-degenerate instance
 
