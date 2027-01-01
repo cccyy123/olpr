@@ -6,8 +6,6 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 import numpy as np
 
-from .archive import TRACES
-
 BLUE = "#225996"
 ORANGE = "#C95116"
 TEAL = "#00786B"
@@ -69,7 +67,7 @@ def finite_panel(fig, frame, mode):
                ("upfront", BLUE, "Without replenishment", "s")] if hard else
               [("dual", BLUE, "Algorithm 1", "s"), ("batch", TEAL, "Algorithm 2", "o"),
                ("air", ORANGE, "Adapted AIR", "^")])
-    ax = fig.add_axes([.10, .235, .865 if hard else .545, .68])
+    ax = fig.add_axes([.10, .235, .865, .68])
     ax.set_xscale("log", base=2)
     setup(ax, "", r"Horizon $T$  (log scale)", "Mean regret" if hard else "Mean regret (log scale)")
     data = frame[(frame.model == mode) & frame.policy.isin([key for key, _, _, _ in series])]
@@ -81,26 +79,11 @@ def finite_panel(fig, frame, mode):
     for key, color, name, marker in series:
         rows = data[data.policy == key].sort_values("T")
         estimate(ax, rows, color, name, marker, bars=True)
+    ax.legend(loc="upper left", labelcolor="linecolor", handlelength=2.4,
+              prop={"weight": "bold", "size": 10})
     if hard:
         ax.set_ylim(0, data.high.max()*1.09)
-        ax.legend(loc="upper left", labelcolor="linecolor", handlelength=2.4,
-                  prop={"weight": "bold", "size": 10})
         return
-
-    legend = fig.add_axes([.695, .06, .30, .91])
-    legend.set(xlim=(0, 1), ylim=(0, 1))
-    legend.set_axis_off()
-    legend.text(.04, .92, f"T = {ticks[-1]:,}", weight="bold", fontsize=11)
-    legend.text(.04, .84, "Mean and 95% CI", color=MUTED, fontsize=9.5)
-    legend.plot([.04, .92], [.79, .79], color="#C7D4DD", lw=.8)
-    for i, (key, color, name, marker) in enumerate(series):
-        y = .687 - .246*i
-        legend.plot([.05,.19], [y,y], lw=2, color=color)
-        legend.plot(.12, y, marker, color=color, mfc="white", ms=5, mew=1.2)
-        legend.text(.245, y, name, va="center", weight="bold", color=color, fontsize=10)
-        row = data[(data.policy == key) & (data["T"] == ticks[-1])].iloc[0]
-        legend.text(.04, y-.115, f"{row['mean']:.2f}  [{row.low:.2f}, {row.high:.2f}]",
-                    va="center", fontsize=9.4)
     ax.set_yscale("log")
     ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:,.0f}"))
     ax.set_yticks([m * 10**k for k in range(5) for m in (1, 2, 5)])
@@ -127,18 +110,14 @@ def horizon(ax, last=100000):
 
 
 def panel(ax, rows, traces, model, m, metric, prefix="", standalone=False):
-    names = {"gap": "Terminal LP gap", "stockouts": "Stockout events", "inventory": "Inventory"}
+    names = {"gap": "Regret", "stockouts": "Stockout events", "inventory": "Inventory"}
     title = prefix + names[metric]
     if metric == "inventory":
-        seed, j = TRACES[model, m]
         for var, color, label in [("l_prev", BLUE, "Adapted baseline"), ("l", ORANGE, "Two-stage policy")]:
             values = traces[f"{model}_{m}_{var}"]
             ax.plot(np.arange(len(values)), values, color=color, lw=.65,
                     label=label, rasterized=True)
         setup(ax, title, r"Period $t$")
-        if not standalone:
-            ax.text(.03, .97, f"Seed {seed}   ·   Resource {j+1}", transform=ax.transAxes,
-                    color=MUTED, va="top", fontsize=8.5)
         ax.set_ylim(0, ax.get_ylim()[1]*1.1)
         horizon(ax, 50000)
     else:
@@ -154,10 +133,8 @@ def panel(ax, rows, traces, model, m, metric, prefix="", standalone=False):
 
 
 def continuous(frame, traces, m, directory, book):
-    fig, axes = plt.subplots(2, 3, figsize=(13.5, 7.1))
-    fig.subplots_adjust(left=.065, right=.976, top=.765, bottom=.105, wspace=.26, hspace=.55)
-    header(fig, f"Continuous inputs   /   {m} resources",
-           "Means and pointwise 95% confidence bands over 100 seeds   ·   Inventory shows one sample path")
+    fig, axes = plt.subplots(2, 3, figsize=(13.5, 6.35))
+    fig.subplots_adjust(left=.065, right=.976, top=.857, bottom=.115, wspace=.26, hspace=.55)
     for row, model in enumerate(("I", "II")):
         for col, metric in enumerate(("gap", "stockouts", "inventory")):
             prefix = f"{'ABCDEF'[3*row+col]}    Input {model}   ·   "
@@ -168,7 +145,7 @@ def continuous(frame, traces, m, directory, book):
             suffix = {"gap": "regret", "stockouts": "cnt", "inventory": "inventory"}[metric]
             save(single, directory / "panels", f"{model}_m={m}_{suffix}")
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper right",
-               bbox_to_anchor=(.978, .969), ncols=2, fontsize=10)
+               bbox_to_anchor=(.982, 1), ncols=2, fontsize=10)
     save(fig, directory, f"continuous_m{m}", book)
 
 

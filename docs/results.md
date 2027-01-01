@@ -33,7 +33,7 @@ The separate non-degenerate instance assigns probabilities (0.1, 0.2, 0.7) to th
 
 Adapted AIR has the lowest mean regret at 512 and 1,024, Algorithm 1 at 2,048 and 4,096, and Algorithm 2 at the six larger horizons. These comparisons are descriptive. The instance was selected after examining both arrival mixes. With the first two probabilities interchanged, adapted AIR had the lowest mean regret at all ten horizons (19.90 versus 127.24 for Algorithm 2 at 262,144). To replay that comparison, set `regular.type_weights` to `[2, 1, 7]` in a copy of the paper configuration and use a separate output directory.
 
-Both finite figures show pointwise 95% intervals and give the numerical intervals at the largest horizon. The non-degenerate plot uses log scales on both axes. The timing experiment uses a linear regret axis. Compare schedules within the first figure and policies within the second.
+Both finite figures show pointwise 95% confidence intervals as shading and error bars. The non-degenerate plot uses log scales on both axes. The timing experiment uses a linear regret axis. Compare schedules within the first figure and policies within the second.
 
 ## R1.3.5(c) — Uncertainty in the continuous experiments
 
